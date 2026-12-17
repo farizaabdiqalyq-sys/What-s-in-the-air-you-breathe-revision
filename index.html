@@ -3,1156 +3,1062 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What’s in the air you breathe? — Air Quality Expedition</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>What's in the air you breathe? — Air Quality Expedition</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     :root {
-      --glass-bg: rgba(15, 23, 42, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.22);
-      --yellow-top: #fde047;
-      --yellow-bottom: #f59e0b;
-      --yellow-shadow: #b45309;
+      --primary: #0f766e;
+      --accent: #facc15;
+      --accent-dark: #ca8a04;
+      --success: #22c55e;
+      --success-dark: #15803d;
+      --danger: #f43f5e;
+      --text: #1e293b;
+      --glass: rgba(15, 23, 42, 0.58);
+      --glass-light: rgba(255, 255, 255, 0.92);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: white;
       min-height: 100vh;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #f8fafc;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.28), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(20, 184, 166, 0.28), transparent 45%),
-        linear-gradient(135deg, #0b192c 0%, #0f3d4c 50%, #0d4f5c 100%);
       overflow-x: hidden;
-      position: relative;
+      background:
+        linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(15, 23, 42, 0.65)),
+        url('bg.jpg') center/cover fixed no-repeat;
     }
 
-    /* Optional background image overlay (uses bg.jpg if uploaded to GitHub Pages) */
-    .bg-photo {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.28;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* Floating bubbles / air particles */
+    /* Плавающие пузырьки на фоне */
     .bubbles {
       position: fixed;
       inset: 0;
-      overflow: hidden;
-      z-index: 1;
       pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
     }
     .bubble {
       position: absolute;
       bottom: -80px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(56, 189, 248, 0.08));
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      animation: floatUp linear infinite;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.75), rgba(255,255,255,0.12));
+      border: 1px solid rgba(255,255,255,0.35);
+      animation: rise linear infinite;
     }
-    @keyframes floatUp {
-      0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
-      15% { opacity: 0.65; }
-      85% { opacity: 0.45; }
-      100% { transform: translateY(-115vh) translateX(25px) scale(1.15); opacity: 0; }
-    }
-
-    h1, h2, .title-font {
-      font-family: 'Fredoka', 'Inter', sans-serif;
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.7; }
+      50% { transform: translateY(-55vh) translateX(18px) scale(1); }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(-115vh) translateX(-18px) scale(1.1); opacity: 0; }
     }
 
-    /* Glassmorphism card */
+    /* Анимация дыхания/покачивания персонажа */
+    @keyframes floatChar {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(1.2deg); }
+    }
+    .floating-char {
+      animation: floatChar 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 18px 25px rgba(0,0,0,0.35));
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Верхняя панель */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      padding: 10px 18px;
+      margin-bottom: 18px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; font-weight: 700; }
+    .icon-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.28); transform: scale(1.06); }
+
+    /* Прогресс */
+    .progress-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dot {
+      width: 24px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.25);
+      transition: background 0.3s, width 0.3s;
+    }
+    .dot.done { background: var(--success); }
+    .dot.active { background: var(--accent); width: 32px; }
+
+    /* Стеклянные карточки */
     .glass-card {
-      background: var(--glass-bg);
+      background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
+      border: 1px solid rgba(255,255,255,0.25);
       border-radius: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      padding: 28px;
+      box-shadow: 0 24px 55px rgba(0,0,0,0.3);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    /* Bright glossy yellow 3D button */
-    .btn-yellow {
-      background: linear-gradient(180deg, var(--yellow-top), var(--yellow-bottom));
+    /* Кнопки 3D */
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
       color: #1e293b;
-      font-family: 'Fredoka', 'Inter', sans-serif;
-      font-weight: 700;
       border: none;
       border-radius: 999px;
-      box-shadow: 0 5px 0 var(--yellow-shadow), 0 10px 20px rgba(245, 158, 11, 0.3);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 6px 0 var(--accent-dark), 0 12px 24px rgba(0,0,0,0.25);
+      transition: transform 0.1s, box-shadow 0.1s;
     }
-    .btn-yellow:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 0 var(--yellow-shadow), 0 14px 24px rgba(245, 158, 11, 0.35);
+    .btn-3d:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--accent-dark), 0 14px 28px rgba(0,0,0,0.3); }
+    .btn-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--accent-dark); }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      color: #052e16;
+      box-shadow: 0 6px 0 var(--success-dark), 0 12px 24px rgba(0,0,0,0.25);
     }
-    .btn-yellow:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 var(--yellow-shadow);
+    .btn-green:hover { box-shadow: 0 8px 0 var(--success-dark), 0 14px 28px rgba(0,0,0,0.3); }
+    .btn-green:active { box-shadow: 0 2px 0 var(--success-dark); }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      box-shadow: 0 5px 0 #7dd3fc;
     }
 
-    .btn-glass {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+    /* Стартовый экран */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      align-items: center;
+      gap: 24px;
+    }
+    .pill-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #ec4899, #f43f5e);
+      padding: 6px 14px;
       border-radius: 999px;
-      font-weight: 600;
-      transition: all 0.15s ease;
-      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(244,63,94,0.4);
     }
-    .btn-glass:hover {
-      background: rgba(255, 255, 255, 0.22);
+    .hero-title {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.05;
+      margin: 0 0 10px 0;
+      color: #fde047;
+      text-shadow: 0 4px 0 rgba(15,23,42,0.5);
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: #e0f2fe;
+      font-weight: 700;
+      margin: 0 0 16px 0;
+    }
+    .hero-desc {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 16px;
+      padding: 14px 18px;
+      line-height: 1.55;
+      margin-bottom: 22px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .hero-char {
+      text-align: center;
+    }
+    .hero-char img {
+      max-height: 360px;
+      max-width: 100%;
+      object-fit: contain;
     }
 
-    .fade-in {
-      animation: fadeIn 0.32s ease-out;
+    /* Карта экспедиции */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* Map card states */
     .map-card {
-      position: relative;
-      border-radius: 20px;
+      background: var(--glass-light);
+      color: var(--text);
+      border-radius: 18px;
       overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      border: 4px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      text-align: left;
+      padding: 0;
     }
     .map-card.unlocked {
-      border: 3px solid #fde047;
-      box-shadow: 0 12px 28px rgba(253, 224, 71, 0.22);
-      cursor: pointer;
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.28);
     }
-    .map-card.unlocked:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 34px rgba(253, 224, 71, 0.32);
-    }
-    .map-card.completed {
-      border: 3px solid #34d399;
-      box-shadow: 0 12px 28px rgba(52, 211, 153, 0.2);
-      cursor: pointer;
-    }
+    .map-card.unlocked:hover { transform: translateY(-4px); }
+    .map-card.completed { border-color: var(--success); }
     .map-card.locked {
-      border: 2px solid rgba(255, 255, 255, 0.15);
-      filter: grayscale(100%);
-      opacity: 0.62;
+      filter: grayscale(100%) brightness(0.8);
       cursor: not-allowed;
     }
-
-    .mascot-float {
-      animation: mascotFloat 3.5s ease-in-out infinite;
+    .map-thumb {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      display: block;
     }
-    @keyframes mascotFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
+    .map-num {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #7c3aed;
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+    .map-lock {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      background: rgba(15,23,42,0.25);
+    }
+    .map-body { padding: 12px 14px; }
+    .map-title { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+    .map-desc { font-size: 12.5px; color: #475569; line-height: 1.35; }
+
+    /* Экран игры с персонажем слева */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .mascot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .speech-bubble {
+      background: white;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.35;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+      transition: transform 0.25s;
+      width: 100%;
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0;
+      border-style: solid;
+      border-color: white transparent transparent;
+    }
+    .mascot-col img {
+      max-height: 210px;
+      max-width: 100%;
+      object-fit: contain;
     }
 
-    /* Print styling for certificate */
-    @media print {
-      body {
-        background: white !important;
-        color: #0f172a !important;
-      }
-      .no-print, .bubbles, .bg-photo {
-        display: none !important;
-      }
-      .print-cert {
-        box-shadow: none !important;
-        border: 6px solid #0f766e !important;
-        color: #0f172a !important;
-        background: #ffffff !important;
-        margin: 0 auto !important;
-      }
+    /* Вопросы MCQ */
+    .q-badge {
+      display: inline-block;
+      background: #7c3aed;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .q-title { font-size: 22px; font-weight: 800; margin: 0 0 16px 0; }
+    .options { display: grid; gap: 10px; }
+    .opt-btn {
+      background: white;
+      color: var(--text);
+      border: 3px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #38bdf8; transform: translateY(-2px); }
+    .opt-btn.correct { background: #dcfce7; border-color: #22c55e; color: #14532d; box-shadow: 0 4px 0 #16a34a; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #881337; box-shadow: 0 4px 0 #e11d48; }
+
+    /* Drag & Drop (Round 2) */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.4fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .drag-word {
+      background: white;
+      color: #0f172a;
+      border: 3px solid #bae6fd;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 14.5px;
+      margin-bottom: 8px;
+      cursor: grab;
+      box-shadow: 0 4px 0 #7dd3fc;
+      user-select: none;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .drag-word:active { cursor: grabbing; }
+    .drag-word.selected { border-color: #facc15; background: #fef9c3; transform: scale(1.03); }
+    .drop-zone {
+      background: rgba(255,255,255,0.92);
+      color: var(--text);
+      border: 3px dashed #38bdf8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      min-height: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .drop-zone.over { background: #e0f2fe; border-color: #0284c7; }
+    .drop-zone.filled { border-style: solid; border-color: #22c55e; background: #dcfce7; }
+    .drop-tag {
+      background: #0f766e;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Плашка факта/объяснения */
+    .fact-bar {
+      margin-top: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      display: none;
+    }
+    .fact-bar.show { display: block; animation: popIn 0.25s ease; }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Сводка / Пропуски / Порядок */
+    .order-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    select, textarea, input[type="text"] {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text);
+      background: white;
+    }
+    .summary-box {
+      background: white;
+      color: var(--text);
+      padding: 18px;
+      border-radius: 16px;
+      line-height: 2.2;
+      font-weight: 600;
+    }
+
+    /* Экран завершения раунда / сертификат */
+    .win-card {
+      background: linear-gradient(180deg, #fefce8 0%, #fef9c3 100%);
+      color: #422006;
+      border: 5px solid #facc15;
+      border-radius: 24px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      animation: popIn 0.35s ease;
+    }
+    .stars { font-size: 46px; margin: 8px 0; letter-spacing: 6px; }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .hero, .game-layout, .match-grid { grid-template-columns: 1fr; }
+      .mascot-col { flex-direction: row; justify-content: center; }
+      .mascot-col img { max-height: 110px; }
+      .speech-bubble::after { display: none; }
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
-
-  <!-- Optional user background image (falls back seamlessly if missing) -->
-  <img src="bg.jpg" alt="" class="bg-photo" onerror="this.style.display='none'" />
-
-  <!-- Floating air bubbles -->
+<body>
   <div class="bubbles" id="bubbles"></div>
 
-  <!-- Top Controls Bar -->
-  <header class="relative z-20 w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 no-print">
-    <div id="topStats" class="flex items-center gap-2 sm:gap-3 opacity-0 transition-opacity duration-300">
-      <div class="glass-card px-4 py-1.5 rounded-full flex items-center gap-2 text-sm sm:text-base font-bold text-yellow-300">
-        <span>★</span>
-        <span id="scoreText">0</span><span class="text-slate-300 font-normal">/26</span>
+  <div class="app-wrap">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span id="topTitle">Air Quality Expedition</span>
+        <div class="progress-dots" id="progressDots"></div>
       </div>
-      <div class="glass-card px-4 py-1.5 rounded-full flex items-center gap-1 text-base sm:text-lg" id="livesText" aria-label="Lives">
-        ❤️❤️❤️
+      <div class="topbar-right">
+        <span>⭐ <span id="scoreText">0</span></span>
+        <span id="livesText">❤️❤️❤️</span>
+        <button class="icon-btn" id="soundBtn" title="Sound" onclick="toggleSound()">🔊</button>
+        <button class="icon-btn" title="Fullscreen" onclick="toggleFullscreen()">⛶</button>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 ml-auto">
-      <button id="soundBtn" onclick="toggleSound()" class="glass-card px-3.5 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 hover:bg-white/20 transition cursor-pointer" title="Toggle Sound">
-        <span id="soundIcon">🔊</span>
-        <span class="hidden sm:inline" id="soundLabel">Sound On</span>
-      </button>
-      <button onclick="toggleFullscreen()" class="glass-card px-3.5 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 hover:bg-white/20 transition cursor-pointer" title="Toggle Fullscreen">
-        <span>⛶</span>
-        <span class="hidden sm:inline">Fullscreen</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Content Stage -->
-  <main class="relative z-10 flex-1 flex items-center justify-center w-full max-w-6xl mx-auto px-4 py-4 sm:py-6">
-    <div id="screen" class="w-full"></div>
-  </main>
+    <div class="glass-card" id="screen"></div>
+  </div>
 
   <script>
-    // ===========================
-    // SOUND ENGINE (Web Audio API)
-    // ===========================
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      return audioCtx;
-    }
-
-    function playTone(freq, duration = 0.12, type = 'sine', vol = 0.12, delay = 0) {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    }
-
-    const sfx = {
-      click: () => playTone(520, 0.08, 'triangle', 0.08),
-      correct: () => { playTone(523.25, 0.12, 'sine', 0.12, 0); playTone(659.25, 0.18, 'sine', 0.12, 0.09); },
-      wrong: () => { playTone(240, 0.18, 'sawtooth', 0.08, 0); playTone(180, 0.25, 'sawtooth', 0.08, 0.12); },
-      unlock: () => { playTone(440, 0.1, 'triangle', 0.1, 0); playTone(554.37, 0.1, 'triangle', 0.1, 0.08); playTone(659.25, 0.2, 'triangle', 0.12, 0.16); },
-      win: () => {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.12, i * 0.11));
-      }
-    };
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = soundEnabled ? 'Sound On' : 'Sound Off';
-      if (soundEnabled) sfx.click();
-    }
-
-    function toggleFullscreen() {
-      sfx.click();
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    }
-
-    // Create ambient floating air bubbles
-    function createBubbles() {
-      const container = document.getElementById('bubbles');
+    // Генерация пузырьков на фоне
+    (function makeBubbles() {
+      const box = document.getElementById('bubbles');
       for (let i = 0; i < 18; i++) {
         const b = document.createElement('div');
         b.className = 'bubble';
-        const size = Math.random() * 44 + 14;
-        b.style.width = `${size}px`;
-        b.style.height = `${size}px`;
-        b.style.left = `${Math.random() * 100}%`;
-        b.style.animationDuration = `${Math.random() * 12 + 10}s`;
-        b.style.animationDelay = `${Math.random() * 10}s`;
-        container.appendChild(b);
+        const size = 14 + Math.random() * 42;
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = Math.random() * 100 + '%';
+        b.style.animationDuration = (9 + Math.random() * 12) + 's';
+        b.style.animationDelay = (-Math.random() * 15) + 's';
+        box.appendChild(b);
+      }
+    })();
+
+    // Простой звук через Web Audio API
+    let soundOn = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(type) {
+      if (!soundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (type === 'ok') {
+        osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.08);
+        osc.frequency.setValueAtTime(784, audioCtx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.35);
+      } else if (type === 'err') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(160, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'win') {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.1, audioCtx.currentTime + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.1 + 0.35);
+          o.start(audioCtx.currentTime + i * 0.1);
+          o.stop(audioCtx.currentTime + i * 0.1 + 0.35);
+        });
+      }
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    // Салют из конфетти
+    function fireConfetti(big = false) {
+      if (typeof confetti !== 'function') return;
+      if (big) {
+        const end = Date.now() + 2500;
+        (function frame() {
+          confetti({ particleCount: 6, angle: 60, spread: 60, origin: { x: 0 } });
+          confetti({ particleCount: 6, angle: 120, spread: 60, origin: { x: 1 } });
+          if (Date.now() < end) requestAnimationFrame(frame);
+        })();
+      } else {
+        confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
       }
     }
 
-    // ===========================
-    // GAME DATA (7 ROUNDS)
-    // ===========================
-    const rounds = [
-      {
-        id: 0,
-        num: 1,
-        title: "Quick Recall",
-        shortDesc: "6 questions about gases, atmosphere, and primary pollutants.",
-        objective: "Recall the composition of Earth’s atmosphere and how pollutants change.",
-        guideLine: "Hi! I’m <strong>Maya</strong>, and this is <strong>Airy</strong>! Let’s warm up with 6 quick multiple-choice questions about the air we breathe.",
-        icon: "",
-        img: "round_atmo.jpg",
-        gradient: "from-sky-500 to-teal-500",
-        type: "mcq_list",
-        items: [
-          {
-            q: "1. Which gas makes up most of Earth’s atmosphere?",
-            options: ["a) Oxygen", "b) Nitrogen", "c) Carbon dioxide"],
-            answer: 1,
-            explanation: "Nitrogen makes up about 78% of Earth's atmosphere."
-          },
-          {
-            q: "2. Approximately how much of the air is oxygen?",
-            options: ["a) 21%", "b) 50%", "c) 78%"],
-            answer: 0,
-            explanation: "Oxygen makes up approximately 21% of dry air."
-          },
-          {
-            q: "3. Which gases make up most of the dry air?",
-            options: ["a) Nitrogen, oxygen and argon", "b) Methane, carbon dioxide and ozone", "c) Water vapour, pollen and oxygen"],
-            answer: 0,
-            explanation: "Dry air is mostly nitrogen (~78%), oxygen (~21%), and argon (~0.9%)."
-          },
-          {
-            q: "4. What are primary pollutants?",
-            options: ["a) Pollutants formed only by rain", "b) Pollutants released directly from a source", "c) Pollutants that are harmless to people"],
-            answer: 1,
-            explanation: "Primary pollutants are released directly from a source such as cars or factories."
-          },
-          {
-            q: "5. What can sunlight and oxygen help pollutants do?",
-            options: ["a) Change into other compounds", "b) Disappear immediately", "c) Turn into nitrogen"],
-            answer: 0,
-            explanation: "Sunlight and oxygen drive chemical reactions that turn primary pollutants into secondary pollutants."
-          },
-          {
-            q: "6. Which type of ozone can contribute to photochemical smog?",
-            options: ["a) Ozone high in the atmosphere", "b) Ground-level ozone", "c) Ozone inside the ocean"],
-            answer: 1,
-            explanation: "High-altitude ozone protects us from UV rays, while ground-level ozone contributes to photochemical smog."
-          }
-        ]
-      },
-      {
-        id: 1,
-        num: 2,
-        title: "Vocabulary Match",
-        shortDesc: "Match 6 key science words with their exact meanings.",
-        objective: "Master essential air quality terms: emission, smog, oxidant, and more.",
-        guideLine: "Great job reaching Lab 2! Now match each key term to the right definition. Take your time — you’ve got this!",
-        icon: "",
-        img: "round_atmo.jpg",
-        gradient: "from-indigo-500 to-sky-500",
-        type: "mcq_list",
-        items: [
-          {
-            q: "Match the word: <span class='text-yellow-300 font-bold'>emission</span>",
-            options: [
-              "a) A device in a car that reduces some harmful gases",
-              "b) A very small amount of a gas in the atmosphere",
-              "c) The release of gas or particles into the air",
-              "d) The shape and features of an area of land",
-              "e) A mixture of smoke, gases and other particles in the air",
-              "f) A substance that helps cause a chemical reaction with oxygen"
-            ],
-            answer: 2,
-            explanation: "Emission = the release of gas or particles into the air."
-          },
-          {
-            q: "Match the word: <span class='text-yellow-300 font-bold'>trace gas</span>",
-            options: [
-              "a) A device in a car that reduces some harmful gases",
-              "b) A very small amount of a gas in the atmosphere",
-              "c) The release of gas or particles into the air",
-              "d) The shape and features of an area of land",
-              "e) A mixture of smoke, gases and other particles in the air",
-              "f) A substance that helps cause a chemical reaction with oxygen"
-            ],
-            answer: 1,
-            explanation: "Trace gas = a very small amount of a gas in the atmosphere."
-          },
-          {
-            q: "Match the word: <span class='text-yellow-300 font-bold'>topography</span>",
-            options: [
-              "a) A device in a car that reduces some harmful gases",
-              "b) A very small amount of a gas in the atmosphere",
-              "c) The release of gas or particles into the air",
-              "d) The shape and features of an area of land",
-              "e) A mixture of smoke, gases and other particles in the air",
-              "f) A substance that helps cause a chemical reaction with oxygen"
-            ],
-            answer: 3,
-            explanation: "Topography = the shape and features of an area of land."
-          },
-          {
-            q: "Match the word: <span class='text-yellow-300 font-bold'>oxidant</span>",
-            options: [
-              "a) A device in a car that reduces some harmful gases",
-              "b) A very small amount of a gas in the atmosphere",
-              "c) The release of gas or particles into the air",
-              "d) The shape and features of an area of land",
-              "e) A mixture of smoke, gases and other particles in the air",
-              "f) A substance that helps cause a chemical reaction with oxygen"
-            ],
-            answer: 5,
-            explanation: "Oxidant = a substance that helps cause a chemical reaction with oxygen."
-          },
-          {
-            q: "Match the word: <span class='text-yellow-300 font-bold'>smog</span>",
-            options: [
-              "a) A device in a car that reduces some harmful gases",
-              "b) A very small amount of a gas in the atmosphere",
-              "c) The release of gas or particles into the air",
-              "d) The shape and features of an area of land",
-              "e) A mixture of smoke, gases and other particles in the air",
-              "f) A substance that helps cause a chemical reaction with oxygen"
-            ],
-            answer: 4,
-            explanation: "Smog = a mixture of smoke, gases and other particles in the air."
-          },
-          {
-            q: "Match the word: <span class='text-yellow-300 font-bold'>catalytic converter</span>",
-            options: [
-              "a) A device in a car that reduces some harmful gases",
-              "b) A very small amount of a gas in the atmosphere",
-              "c) The release of gas or particles into the air",
-              "d) The shape and features of an area of land",
-              "e) A mixture of smoke, gases and other particles in the air",
-              "f) A substance that helps cause a chemical reaction with oxygen"
-            ],
-            answer: 0,
-            explanation: "Catalytic converter = a device in a car that reduces some harmful gases."
-          }
-        ]
-      },
-      {
-        id: 2,
-        num: 3,
-        title: "Put the Process in Order",
-        shortDesc: "Arrange 5 steps showing how coal burning creates sulfurous smog.",
-        objective: "Sequence the stages of sulfurous smog formation from start to finish.",
-        guideLine: "Time to think like a scientist! Number these 5 steps from 1 to 5 to trace how coal burning leads to sulfurous smog.",
-        icon: ",
-        img: "round_smog.jpg",
-        gradient: "from-amber-500 to-orange-600",
-        type: "order",
-        orderItems: [
-          { text: "Sulfur oxides are released into the air.", correct: 2 },
-          { text: "Fine particles reduce visibility and can harm people’s lungs.", correct: 5 },
-          { text: "Coal is burned in factories.", correct: 1 },
-          { text: "Sulfur oxides change into sulfates.", correct: 3 },
-          { text: "Sulfates combine with water vapour.", correct: 4 }
-        ]
-      },
-      {
-        id: 3,
-        num: 4,
-        title: "True or False?",
-        shortDesc: "Judge 6 statements about atmosphere, ozone, and air quality.",
-        objective: "Spot true facts and correct common myths about air pollution.",
-        guideLine: "Ready for a lightning round? Read each statement carefully and decide whether it is <strong>True</strong> or <strong>False</strong>!",
-        icon: "",
-        img: "round_atmo.jpg",
-        gradient: "from-emerald-500 to-teal-600",
-        type: "mcq_list",
-        items: [
-          {
-            q: "1. Nitrogen makes up about 78% of Earth’s atmosphere.",
-            options: ["True (T)", "False (F)"],
-            answer: 0,
-            explanation: "True! Nitrogen makes up about 78% of our atmosphere."
-          },
-          {
-            q: "2. Water vapour is always present in the same amount.",
-            options: ["True (T)", "False (F)"],
-            answer: 1,
-            explanation: "False — the amount of water vapour changes depending on the place and conditions."
-          },
-          {
-            q: "3. Primary pollutants are formed only after pollutants travel through the air.",
-            options: ["True (T)", "False (F)"],
-            answer: 1,
-            explanation: "False — primary pollutants are released directly from a source."
-          },
-          {
-            q: "4. Weather and the shape of the land can affect where pollutants go.",
-            options: ["True (T)", "False (F)"],
-            answer: 0,
-            explanation: "True! Weather and topography strongly influence how pollutants spread."
-          },
-          {
-            q: "5. Ozone is always harmful, wherever it is found.",
-            options: ["True (T)", "False (F)"],
-            answer: 1,
-            explanation: "False — ozone high in the atmosphere protects us from UV rays; ground-level ozone is harmful."
-          },
-          {
-            q: "6. One solution to air pollution works equally well in every region.",
-            options: ["True (T)", "False (F)"],
-            answer: 1,
-            explanation: "False — different regions need different solutions and rules."
-          }
-        ]
-      },
-      {
-        id: 4,
-        num: 5,
-        title: "Complete the Summary",
-        shortDesc: "Fill in 7 blanks using the scientific word bank.",
-        objective: "Summarize how air composition and human emissions affect air quality.",
-        guideLine: "You’re more than halfway there! Choose the best word from the word bank for each of the 7 blanks. There is one extra word!",
-        icon: "",
-        img: "round_smog.jpg",
-        gradient: "from-cyan-500 to-blue-600",
-        type: "summary"
-      },
-      {
-        id: 5,
-        num: 6,
-        title: "Explain It in Your Own Words",
-        shortDesc: "Write short explanations for 3 key air quality questions.",
-        objective: "Explain primary vs. secondary pollutants, smog, and regional rules.",
-        guideLine: "Now it’s your turn to speak like an expert! Write 1–2 sentences for each question, then compare with our sample answers.",
-        icon: "",
-        img: "round_atmo.jpg",
-        gradient: "from-purple-500 to-indigo-600",
-        type: "open",
-        prompts: [
-          {
-            label: "1. What is the difference between a primary and a secondary pollutant?",
-            sample: "Primary pollutants are released directly from a source. Secondary pollutants form when pollutants react or change in the air."
-          },
-          {
-            label: "2. How can vehicle exhaust lead to photochemical smog?",
-            sample: "Vehicle exhaust releases gases that can react in sunlight and form ground-level ozone and photochemical smog."
-          },
-          {
-            label: "3. Why might different regions need different rules to reduce air pollution?",
-            sample: "Regions can have different pollution sources, weather and land features, so they may need different solutions."
-          }
-        ]
-      },
-      {
-        id: 6,
-        num: 7,
-        title: "Personal Challenge",
-        shortDesc: "Complete 2 creative tasks to earn your final certificate!",
-        objective: "Synthesize your knowledge into a 3-sentence summary and a flashcard.",
-        guideLine: "Final lab! Complete both creative tasks below to finish the expedition and unlock your <strong>Air Quality Expert</strong> certificate!",
-        icon: "🏆",
-        img: "round_smog.jpg",
-        gradient: "from-pink-500 to-rose-600",
-        type: "open",
-        prompts: [
-          {
-            label: "Task 1: Summarise the topic in three sentences (include one fact about air, one example of pollution, and one possible solution).",
-            sample: "Air is mostly nitrogen and oxygen. Factories and cars release harmful emissions that can create smog. Using fewer fossil fuels and catalytic converters can help improve air quality."
-          },
-          {
-            label: "Task 2: Make a flashcard for one key term (write the term on one side, its meaning plus an example on the other).",
-            sample: "Term: Smog — Meaning: A mixture of smoke, gases and other particles in the air. Example: Heavy smog can reduce visibility in big cities."
-          }
-        ]
-      }
-    ];
-
-    // ===========================
-    // GAME STATE
-    // ===========================
-    let score = 0;
+    // Состояние игры
     let lives = 3;
-    let unlockedCount = 1; // Only Round 1 unlocked at start
+    let score = 0;
+    let unlockedRounds = 1;
     let completedRounds = new Set();
     let currentRoundIdx = 0;
-    let currentSubIdx = 0;
-    let mistakes = [];
+    let subIdx = 0;
 
-    const screen = document.getElementById('screen');
+    const rounds = [
+      { id: 1, title: "Round 1. Quick Recall", short: "6 quick questions about gases & pollutants", img: "round_atmo.jpg", type: "mcq_list" },
+      { id: 2, title: "Round 2. Vocabulary Match", short: "Drag each word to its correct meaning", img: "round_atmo.jpg", type: "drag_match" },
+      { id: 3, title: "Round 3. Process in Order", short: "Put coal burning smog steps in order (1–5)", img: "round_smog.jpg", type: "order" },
+      { id: 4, title: "Round 4. True or False?", short: "Check 6 key facts about our atmosphere", img: "round_smog.jpg", type: "tf_list" },
+      { id: 5, title: "Round 5. Complete Summary", short: "Fill in 7 blanks using the word bank", img: "round_atmo.jpg", type: "summary" },
+      { id: 6, title: "Round 6. Explain It", short: "Answer 3 questions in your own words", img: "round_smog.jpg", type: "open6" },
+      { id: 7, title: "Round 7. Final Challenge", short: "Summarise & get your certificate!", img: "round_atmo.jpg", type: "open7" }
+    ];
 
-    function updateTopBar(show = true) {
-      const stats = document.getElementById('topStats');
-      stats.style.opacity = show ? '1' : '0';
+    const r1Questions = [
+      { q: "1. Which gas makes up most of Earth’s atmosphere?", opts: ["a) Oxygen", "b) Nitrogen", "c) Carbon dioxide"], ans: 1, fact: "Nitrogen makes up about 78% of Earth's atmosphere." },
+      { q: "2. Approximately how much of the air is oxygen?", opts: ["a) 21%", "b) 50%", "c) 78%"], ans: 0, fact: "Oxygen makes up approximately 21% of dry air." },
+      { q: "3. Which gases make up most of the dry air?", opts: ["a) Nitrogen, oxygen and argon", "b) Methane, carbon dioxide and ozone", "c) Water vapour, pollen and oxygen"], ans: 0, fact: "Dry air is mostly nitrogen, oxygen, and argon." },
+      { q: "4. What are primary pollutants?", opts: ["a) Pollutants formed only by rain", "b) Pollutants released directly from a source", "c) Pollutants that are harmless to people"], ans: 1, fact: "Primary pollutants are released directly from a source." },
+      { q: "5. What can sunlight and oxygen help pollutants do?", opts: ["a) Change into other compounds", "b) Disappear immediately", "c) Turn into nitrogen"], ans: 0, fact: "Sunlight and oxygen cause chemical reactions forming secondary pollutants." },
+      { q: "6. Which type of ozone can contribute to photochemical smog?", opts: ["a) Ozone high in the atmosphere", "b) Ground-level ozone", "c) Ozone inside the ocean"], ans: 1, fact: "Ground-level ozone is harmful and contributes to photochemical smog." }
+    ];
+
+    const r2Pairs = [
+      { word: "emission", def: "The release of gas or particles into the air" },
+      { word: "trace gas", def: "A very small amount of a gas in the atmosphere" },
+      { word: "topography", def: "The shape and features of an area of land" },
+      { word: "oxidant", def: "A substance that helps cause a chemical reaction with oxygen" },
+      { word: "smog", def: "A mixture of smoke, gases and other particles in the air" },
+      { word: "catalytic converter", def: "A device in a car that reduces some harmful gases" }
+    ];
+
+    const r4Questions = [
+      { q: "1. Nitrogen makes up about 78% of Earth’s atmosphere.", opts: ["True (T)", "False (F)"], ans: 0, fact: "True! Nitrogen is the most abundant gas in our atmosphere." },
+      { q: "2. Water vapour is always present in the same amount.", opts: ["True (T)", "False (F)"], ans: 1, fact: "False — water vapour changes depending on the place and weather." },
+      { q: "3. Primary pollutants are formed only after pollutants travel through the air.", opts: ["True (T)", "False (F)"], ans: 1, fact: "False — primary pollutants are released directly from a source." },
+      { q: "4. Weather and the shape of the land can affect where pollutants go.", opts: ["True (T)", "False (F)"], ans: 0, fact: "True! Wind, weather, and topography control how pollutants spread." },
+      { q: "5. Ozone is always harmful, wherever it is found.", opts: ["True (T)", "False (F)"], ans: 1, fact: "False — high-altitude ozone protects us from UV rays." },
+      { q: "6. One solution to air pollution works equally well in every region.", opts: ["True (T)", "False (F)"], ans: 1, fact: "False — different regions need different rules and solutions." }
+    ];
+
+    const praises = ["Spot on! 🎯", "Great job! 🌟", "Awesome! You're a scientist! 🧪", "Correct! Keep going! 🚀"];
+    function randPraise() { return praises[Math.floor(Math.random() * praises.length)]; }
+
+    function updateHUD() {
       document.getElementById('scoreText').textContent = score;
-      let hearts = '';
-      for (let i = 0; i < 3; i++) {
-        hearts += i < lives ? '❤️' : '<span class="opacity-30 grayscale">🖤</span>';
-      }
-      document.getElementById('livesText').innerHTML = hearts;
+      document.getElementById('livesText').textContent = "❤️".repeat(lives) + "🖤".repeat(Math.max(0, 3 - lives));
+      const dots = document.getElementById('progressDots');
+      dots.innerHTML = rounds.map(r => {
+        let cls = 'dot';
+        if (completedRounds.has(r.id)) cls += ' done';
+        else if (r.id === currentRoundIdx + 1) cls += ' active';
+        return `<div class="${cls}"></div>`;
+      }).join('');
     }
 
-    function loseLife(topic) {
-      lives = Math.max(0, lives - 1);
-      mistakes.push(topic);
-      updateTopBar(true);
-    }
-
-    // ===========================
-    // SCREEN 1: START SCREEN
-    // ===========================
+    // Экран 1: Приветствие
     function showStart() {
-      updateTopBar(false);
-      screen.innerHTML = `
-        <div class="glass-card p-6 sm:p-10 md:p-12 fade-in">
-          <div class="grid md:grid-cols-12 gap-8 items-center">
-            <div class="md:col-span-7 space-y-5">
-              <div class="inline-flex items-center gap-2 bg-pink-500 text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-md">
-                <span>✨</span> English • Atmosphere &amp; Air Quality
-              </div>
-              <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight drop-shadow-lg">
-                <span class="text-white">What’s in the</span><br>
-                <span class="text-yellow-300">air you breathe?</span>
-              </h1>
-              <p class="text-cyan-300 text-lg sm:text-xl font-bold tracking-wide">
-                Expedition through 7 Air Labs
-              </p>
-              <div class="bg-slate-900/60 border border-white/15 rounded-2xl p-4 sm:p-5 text-slate-200 text-sm sm:text-base leading-relaxed">
-                Young explorer! <strong>Maya</strong> and <strong>Airy the Air Drop</strong> invite you on a science expedition.
-                Pass all <strong>7 rounds</strong>, earn <strong class="text-yellow-300">stars ★</strong>, protect your
-                <strong class="text-rose-400">3 lives ❤️</strong>, and claim your
-                <strong class="text-emerald-300">“Air Quality Expert”</strong> certificate!
-              </div>
-              <div class="pt-2">
-                <button onclick="sfx.click(); resetGame(); showMap();" class="btn-yellow text-lg sm:text-xl px-8 py-4 inline-flex items-center gap-2">
-                  Start Expedition 🚀
-                </button>
-              </div>
+      lives = 3; score = 0; unlockedRounds = 1; completedRounds.clear(); currentRoundIdx = 0;
+      document.getElementById('topTitle').textContent = "Air Quality Expedition";
+      updateHUD();
+      document.getElementById('screen').innerHTML = `
+        <div class="hero">
+          <div>
+            <span class="pill-badge">English • Revision Game</span>
+            <h1 class="hero-title">What’s in the air you breathe?</h1>
+            <p class="hero-sub">Expedition through 7 interactive rounds</p>
+            <div class="hero-desc">
+              Join our young scientist on an interactive mission! Drag & drop terms, solve quizzes, protect your <strong>3 lives ❤️</strong>, earn <strong>points ⭐</strong> and unlock your <strong>Air Quality Expert</strong> certificate!
             </div>
-
-            <div class="md:col-span-5 flex flex-col items-center justify-center relative">
-              <div class="relative w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center">
-                <!-- Glow behind mascot -->
-                <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-sky-400/40 via-teal-300/30 to-yellow-300/30 blur-2xl"></div>
-                <!-- User's optional character.png with graceful SVG/Emoji fallback -->
-                <img src="character.png" alt="Maya & Airy" class="relative z-10 max-h-full max-w-full object-contain mascot-float drop-shadow-2xl"
-                     onerror="this.style.display='none'; document.getElementById('mascotFallback').classList.remove('hidden');" />
-                <div id="mascotFallback" class="hidden relative z-10 flex flex-col items-center mascot-float">
-                  <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-b from-sky-300 to-teal-500 border-4 border-white/60 shadow-2xl flex items-center justify-center text-7xl sm:text-8xl">
-                    👩‍🔬
-                  </div>
-                  <div class=" -mt-8 ml-28 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-cyan-300 to-blue-500 border-4 border-white/80 shadow-xl flex items-center justify-center text-3xl sm:text-4xl">
-                    💧
-                  </div>
-                  <div class="mt-2 bg-slate-900/75 border border-white/20 px-3 py-1 rounded-full text-xs font-bold text-cyan-200">
-                    Maya &amp; Airy
-                  </div>
-                </div>
-              </div>
-            </div>
+            <button class="btn-3d" onclick="showMap()">🚀 Start Expedition</button>
+          </div>
+          <div class="hero-char">
+            <img src="character.png" class="floating-char" alt="Scientist" onerror="this.style.display='none'" />
           </div>
         </div>
       `;
     }
 
-    function resetGame() {
-      score = 0;
-      lives = 3;
-      unlockedCount = 1;
-      completedRounds = new Set();
-      currentRoundIdx = 0;
-      currentSubIdx = 0;
-      mistakes = [];
-    }
-
-    // ===========================
-    // SCREEN 2: EXPEDITION MAP
-    // ===========================
+    // Экран 2: Карта экспедиции
     function showMap() {
-      updateTopBar(true);
-      const cardsHTML = rounds.map((r, idx) => {
-        const isCompleted = completedRounds.has(idx);
-        const isUnlocked = idx < unlockedCount;
-        const stateClass = isCompleted ? 'completed' : (isUnlocked ? 'unlocked' : 'locked');
-
+      document.getElementById('topTitle').textContent = "🗺️ Expedition Map";
+      updateHUD();
+      const cards = rounds.map((r, i) => {
+        const isLocked = r.id > unlockedRounds;
+        const isDone = completedRounds.has(r.id);
+        const cls = isLocked ? 'locked' : (isDone ? 'completed unlocked' : 'unlocked');
         return `
-          <div onclick="${isUnlocked ? `openRoundIntro(${idx})` : ''}" class="map-card ${stateClass} glass-card flex flex-col">
-            <div class="relative h-28 bg-gradient-to-br ${r.gradient} flex items-center justify-center overflow-hidden">
-              <img src="${r.img}" alt="" class="w-full h-full object-cover opacity-85" onerror="this.style.display='none'" />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 to-transparent"></div>
-              <span class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shadow
-                ${isCompleted ? 'bg-emerald-400 text-slate-900' : (isUnlocked ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-slate-300')}">
-                ${isCompleted ? '✓' : r.num}
-              </span>
-              ${!isUnlocked ? `
-                <div class="absolute inset-0 flex items-center justify-center bg-slate-900/50">
-                  <span class="text-4xl drop-shadow-lg">🔒</span>
-                </div>
-              ` : `
-                <span class="relative text-4xl drop-shadow-md">${r.icon}</span>
-              `}
+          <button class="map-card ${cls}" ${isLocked ? 'disabled' : `onclick="enterRound(${i})"`}>
+            <img src="${r.img}" class="map-thumb" alt="${r.title}" onerror="this.style.background='#0284c7'" />
+            <div class="map-num">${isDone ? '✓' : r.id}</div>
+            ${isLocked ? '<div class="map-lock">🔒</div>' : ''}
+            <div class="map-body">
+              <div class="map-title">${r.title}</div>
+              <div class="map-desc">${r.short}</div>
             </div>
-            <div class="p-4 flex-1 flex flex-col justify-between bg-slate-900/80">
-              <div>
-                <h3 class="font-bold text-base text-white mb-1">Round ${r.num}. ${r.title}</h3>
-                <p class="text-xs text-slate-300 leading-relaxed">${r.shortDesc}</p>
-              </div>
-              <div class="mt-3 text-xs font-bold ${isCompleted ? 'text-emerald-300' : (isUnlocked ? 'text-yellow-300' : 'text-slate-400')}">
-                ${isCompleted ? 'Completed ✓ (Replay)' : (isUnlocked ? 'Unlocked — Play ▶' : 'Locked')}
-              </div>
-            </div>
-          </div>
+          </button>
         `;
       }).join('');
 
-      screen.innerHTML = `
-        <div class="fade-in space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-3xl sm:text-4xl font-bold text-white flex items-center gap-3 drop-shadow">
-              <span>🗺️</span> Expedition Map
-            </h2>
-            <button onclick="sfx.click(); showStart();" class="btn-glass px-4 py-2 text-sm">← Title</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            ${cardsHTML}
-          </div>
-        </div>
+      document.getElementById('screen').innerHTML = `
+        <h2 style="margin:0 0 6px 0;">🗺️ Expedition Map</h2>
+        <p style="margin:0; opacity:0.9;">Complete each round to unlock the next one!</p>
+        <div class="map-grid">${cards}</div>
       `;
     }
 
-    // ===========================
-    // SCREEN 3: ROUND INTRO
-    // ===========================
-    function openRoundIntro(idx) {
-      sfx.click();
+    // Вход в раунд
+    function enterRound(idx) {
       currentRoundIdx = idx;
-      currentSubIdx = 0;
+      subIdx = 0;
       const r = rounds[idx];
+      document.getElementById('topTitle').textContent = r.title;
+      updateHUD();
+      renderRound();
+    }
 
-      screen.innerHTML = `
-        <div class="glass-card p-6 sm:p-8 max-w-4xl mx-auto fade-in">
-          <div class="grid md:grid-cols-12 gap-6 items-center">
-            <div class="md:col-span-5 space-y-4">
-              <div class="relative h-52 sm:h-60 rounded-2xl overflow-hidden border-2 border-white/30 bg-gradient-to-br ${r.gradient} flex items-center justify-center shadow-xl">
-                <img src="${r.img}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-                <span class="absolute text-7xl drop-shadow-2xl">${r.icon}</span>
-              </div>
-              <button onclick="sfx.click(); showMap();" class="btn-glass w-full py-2.5 text-sm">
-                ← Back to Map
-              </button>
-            </div>
-
-            <div class="md:col-span-7 space-y-4">
-              <div class="text-purple-300 font-bold text-sm uppercase tracking-wider">
-                Round ${r.num} of 7
-              </div>
-              <h2 class="text-3xl sm:text-4xl font-bold text-white">${r.title}</h2>
-              <div class="bg-slate-800/80 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-cyan-200 flex items-start gap-2">
-                <span>🎯</span>
-                <span><strong>Goal:</strong> ${r.objective}</span>
-              </div>
-              <!-- White speech bubble -->
-              <div class="relative bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg text-sm sm:text-base leading-relaxed">
-                <div class="font-bold text-purple-700 mb-1 flex items-center gap-1.5">
-                  <span>👩‍🔬</span> Maya &amp; Airy:
-                </div>
-                <p>${r.guideLine}</p>
-              </div>
-              <div class="pt-2">
-                <button onclick="sfx.click(); startRoundGameplay();" class="btn-yellow text-lg px-8 py-3.5 inline-flex items-center gap-2">
-                  Enter Round ▶
-                </button>
-              </div>
-            </div>
+    function mascotShell(bubbleText, innerHtml) {
+      return `
+        <div class="game-layout">
+          <div class="mascot-col">
+            <div class="speech-bubble" id="mascotBubble">${bubbleText}</div>
+            <img src="character.png" class="floating-char" alt="Guide" onerror="this.style.display='none'" />
           </div>
+          <div>${innerHtml}</div>
         </div>
       `;
     }
 
-    // ===========================
-    // SCREEN 4: ACTIVE GAMEPLAY
-    // ===========================
-    function startRoundGameplay() {
+    function loseLife() {
+      lives = Math.max(0, lives - 1);
+      beep('err');
+      updateHUD();
       if (lives <= 0) {
-        showGameOver();
-        return;
+        setTimeout(showGameOver, 1100);
+        return true;
       }
-      const r = rounds[currentRoundIdx];
-      updateTopBar(true);
+      return false;
+    }
 
-      if (r.type === 'mcq_list') {
-        renderMCQ(r);
-      } else if (r.type === 'order') {
-        renderOrder(r);
-      } else if (r.type === 'summary') {
-        renderSummary(r);
-      } else if (r.type === 'open') {
-        renderOpen(r);
+    function renderRound() {
+      const r = rounds[currentRoundIdx];
+      const sc = document.getElementById('screen');
+
+      if (r.type === 'mcq_list' || r.type === 'tf_list') {
+        const list = r.type === 'mcq_list' ? r1Questions : r4Questions;
+        const item = list[subIdx];
+        const html = `
+          <span class="q-badge">${r.title} • Question ${subIdx + 1} of ${list.length}</span>
+          <h2 class="q-title">${item.q}</h2>
+          <div class="options">
+            ${item.opts.map((o, i) => `<button class="opt-btn" onclick="checkMcq(${i})">${o}</button>`).join('')}
+          </div>
+          <div class="fact-bar" id="factBar"></div>
+          <div class="actions">
+            <button class="btn-3d btn-blue" onclick="showMap()">← Map</button>
+            <button class="btn-3d btn-green" id="nextBtn" style="display:none;" onclick="nextSub()">Next →</button>
+          </div>
+        `;
+        sc.innerHTML = mascotShell("Choose the right answer!", html);
+      }
+      else if (r.type === 'drag_match') {
+        renderDragMatch();
+      }
+      else if (r.type === 'order') {
+        const items = [
+          { t: "Sulfur oxides are released into the air.", c: 2 },
+          { t: "Fine particles reduce visibility and can harm people’s lungs.", c: 5 },
+          { t: "Coal is burned in factories.", c: 1 },
+          { t: "Sulfur oxides change into sulfates.", c: 3 },
+          { t: "Sulfates combine with water vapour.", c: 4 }
+        ];
+        const html = `
+          <span class="q-badge">${r.title}</span>
+          <h2 class="q-title">Put the steps in order (1–5)</h2>
+          ${items.map((it, i) => `
+            <div class="order-row">
+              <select id="ord-${i}">
+                <option value="">-</option>
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+              <span>${it.t}</span>
+            </div>
+          `).join('')}
+          <div class="fact-bar" id="factBar"></div>
+          <div class="actions">
+            <button class="btn-3d btn-blue" onclick="showMap()">← Map</button>
+            <button class="btn-3d" id="chkOrdBtn" onclick="checkOrder()">Check Order</button>
+            <button class="btn-3d btn-green" id="nextBtn" style="display:none;" onclick="finishRound(100)">Complete Round ▶</button>
+          </div>
+        `;
+        sc.innerHTML = mascotShell("How does coal burning make smog?", html);
+      }
+      else if (r.type === 'summary') {
+        const words = ["argon","emissions","fossil fuels","nitrogen","pollutants","primary","secondary","water vapour"];
+        const opts = `<option value="">...</option>` + words.map(w => `<option value="${w}">${w}</option>`).join('');
+        const html = `
+          <span class="q-badge">${r.title}</span>
+          <h2 class="q-title">Complete the summary (there are extra words)</h2>
+          <div class="summary-box">
+            1. Air is made up mostly of <select id="s0">${opts}</select>, oxygen and 2. <select id="s1">${opts}</select>.
+            The amount of 3. <select id="s2">${opts}</select> in the air can change depending on the place and the weather.
+            4. <select id="s3">${opts}</select> pollutants are released directly from a source.
+            Some pollutants change as they travel through the air and can form more harmful 5. <select id="s4">${opts}</select> pollutants.
+            Cars and factories can release 6. <select id="s5">${opts}</select>.
+            Reducing the use of 7. <select id="s6">${opts}</select> can help improve air quality.
+          </div>
+          <div class="fact-bar" id="factBar"></div>
+          <div class="actions">
+            <button class="btn-3d btn-blue" onclick="showMap()">← Map</button>
+            <button class="btn-3d" id="chkSumBtn" onclick="checkSummary()">Check Answers</button>
+            <button class="btn-3d btn-green" id="nextBtn" style="display:none;" onclick="finishRound(100)">Complete Round ▶</button>
+          </div>
+        `;
+        sc.innerHTML = mascotShell("Use the right words from the list!", html);
+      }
+      else if (r.type === 'open6' || r.type === 'open7') {
+        const prompts = r.type === 'open6' ? [
+          "1. What is the difference between a primary and a secondary pollutant?",
+          "2. How can vehicle exhaust lead to photochemical smog?",
+          "3. Why might different regions need different rules to reduce air pollution?"
+        ] : [
+          "Task 1: Summarise the topic in 3 sentences (1 fact, 1 pollution example, 1 solution).",
+          "Task 2: Make a flashcard for 1 key term (term, meaning, example)."
+        ];
+        const html = `
+          <span class="q-badge">${r.title}</span>
+          <h2 class="q-title">Write your own answers!</h2>
+          ${prompts.map(p => `
+            <div style="margin-bottom:12px;">
+              <strong>${p}</strong>
+              <textarea style="width:100%; min-height:68px; margin-top:6px;" placeholder="Type your answer..."></textarea>
+            </div>
+          `).join('')}
+          <div class="actions">
+            <button class="btn-3d btn-blue" onclick="showMap()">← Map</button>
+            <button class="btn-3d btn-green" onclick="finishRound(100)">${r.type === 'open7' ? 'Get Certificate 🏆' : 'Complete Round ▶'}</button>
+          </div>
+        `;
+        sc.innerHTML = mascotShell("You're almost at the finish line!", html);
       }
     }
 
-    function renderMCQ(r) {
-      const item = r.items[currentSubIdx];
-      const progressPct = Math.round(((currentSubIdx) / r.items.length) * 100);
-
-      screen.innerHTML = `
-        <div class="glass-card p-6 sm:p-8 max-w-3xl mx-auto fade-in">
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <span class="bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-bold px-3 py-1 rounded-full">
-              Round ${r.num}: ${r.title}
-            </span>
-            <span class="text-xs font-bold text-slate-300">Question ${currentSubIdx + 1} of ${r.items.length}</span>
-          </div>
-          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-5">
-            <div class="h-full bg-gradient-to-r from-sky-400 to-yellow-300 transition-all duration-300" style="width:${progressPct}%"></div>
-          </div>
-
-          <h2 class="text-xl sm:text-2xl font-bold text-white mb-5">${item.q}</h2>
-
-          <div class="grid gap-3" id="options">
-            ${item.options.map((opt, idx) => `
-              <button onclick="checkMCQ(${idx})" class="opt-btn text-left w-full bg-slate-800/70 hover:bg-slate-700/90 border-2 border-white/15 hover:border-yellow-300 rounded-2xl p-4 text-sm sm:text-base text-slate-100 font-medium transition cursor-pointer">
-                ${opt}
-              </button>
-            `).join('')}
-          </div>
-
-          <div id="feedback" class="hidden mt-5 p-4 rounded-2xl text-sm sm:text-base leading-relaxed"></div>
-
-          <div class="mt-6 flex items-center justify-between">
-            <button onclick="sfx.click(); showMap();" class="btn-glass px-4 py-2 text-sm">← Map</button>
-            <button id="nextBtn" onclick="nextSubQuestion()" class="hidden btn-yellow px-7 py-2.5 text-base">
-              ${currentSubIdx === r.items.length - 1 ? 'Complete Round ✓' : 'Next →'}
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function checkMCQ(selected) {
+    function checkMcq(sel) {
       const r = rounds[currentRoundIdx];
-      const item = r.items[currentSubIdx];
+      const list = r.type === 'mcq_list' ? r1Questions : r4Questions;
+      const item = list[subIdx];
       const btns = document.querySelectorAll('.opt-btn');
-      btns.forEach(b => { b.disabled = true; b.classList.remove('cursor-pointer', 'hover:border-yellow-300'); });
+      btns.forEach(b => b.disabled = true);
+      const fb = document.getElementById('factBar');
+      const bubble = document.getElementById('mascotBubble');
 
-      const fb = document.getElementById('feedback');
-      fb.classList.remove('hidden');
-
-      if (selected === item.answer) {
-        sfx.correct();
-        score += 1;
-        btns[selected].classList.add('border-emerald-400', 'bg-emerald-900/60', 'text-emerald-100');
-        fb.classList.add('bg-emerald-900/50', 'border', 'border-emerald-400/60', 'text-emerald-100');
-        fb.innerHTML = `✅ <strong>Awesome!</strong> ${item.explanation}`;
+      if (sel === item.ans) {
+        btns[sel].classList.add('correct');
+        score += 50;
+        beep('ok');
+        bubble.textContent = randPraise();
+        fb.innerHTML = `✅ <strong>Correct!</strong> ${item.fact}`;
       } else {
-        sfx.wrong();
-        btns[selected].classList.add('border-rose-400', 'bg-rose-900/60', 'text-rose-100');
-        btns[item.answer].classList.add('border-emerald-400', 'bg-emerald-900/60', 'text-emerald-100');
-        loseLife(`Round ${r.num}: ${r.title}`);
-        fb.classList.add('bg-rose-900/50', 'border', 'border-rose-400/60', 'text-rose-100');
-        fb.innerHTML = `❌ <strong>Not quite (-1 ❤️).</strong> ${item.explanation}`;
+        btns[sel].classList.add('wrong');
+        btns[item.ans].classList.add('correct');
+        bubble.textContent = "Oops! -1 life 💔";
+        fb.innerHTML = `❌ <strong>Not quite.</strong> ${item.fact}`;
+        if (loseLife()) return;
       }
-
-      updateTopBar(true);
-      document.getElementById('nextBtn').classList.remove('hidden');
+      fb.classList.add('show');
+      updateHUD();
+      document.getElementById('nextBtn').style.display = 'inline-flex';
     }
 
-    function nextSubQuestion() {
-      sfx.click();
-      if (lives <= 0) {
-        showGameOver();
-        return;
-      }
+    function nextSub() {
       const r = rounds[currentRoundIdx];
-      if (currentSubIdx < r.items.length - 1) {
-        currentSubIdx++;
-        renderMCQ(r);
-      } else {
-        finishCurrentRound();
-      }
+      const list = r.type === 'mcq_list' ? r1Questions : r4Questions;
+      subIdx++;
+      if (subIdx >= list.length) finishRound(100);
+      else renderRound();
     }
 
-    function renderOrder(r) {
-      screen.innerHTML = `
-        <div class="glass-card p-6 sm:p-8 max-w-3xl mx-auto fade-in">
-          <span class="inline-block bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-bold px-3 py-1 rounded-full mb-3">
-            Round ${r.num}: ${r.title}
-          </span>
-          <h2 class="text-xl sm:text-2xl font-bold text-white mb-5">
-            Write the numbers 1–5 to show how coal burning can lead to sulfurous smog.
-          </h2>
-          <div class="space-y-3">
-            ${r.orderItems.map((it, idx) => `
-              <div class="flex items-center gap-3 bg-slate-800/75 border border-white/15 rounded-2xl p-3.5">
-                <select id="ord-${idx}" class="bg-slate-900 border-2 border-white/25 focus:border-yellow-300 rounded-xl px-3 py-2 text-yellow-300 font-bold text-sm outline-none">
-                  <option value="">-</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                </select>
-                <span class="text-sm sm:text-base text-slate-100">${it.text}</span>
+    // Drag-and-Drop (Round 2)
+    let selectedWord = null;
+    let placedPairs = {};
+    function renderDragMatch() {
+      selectedWord = null;
+      placedPairs = {};
+      const shuffledDefs = [...r2Pairs].sort(() => Math.random() - 0.5);
+      const html = `
+        <span class="q-badge">Round 2. Vocabulary Match</span>
+        <h2 class="q-title">Drag each word on the left to its meaning on the right</h2>
+        <div class="match-grid">
+          <div id="wordsCol">
+            ${r2Pairs.map(p => `<div class="drag-word" draggable="true" data-word="${p.word}">${p.word}</div>`).join('')}
+          </div>
+          <div id="defsCol">
+            ${shuffledDefs.map(p => `
+              <div class="drop-zone" data-def-word="${p.word}">
+                <span>${p.def}</span>
+                <span class="drop-tag" style="display:none;"></span>
               </div>
             `).join('')}
           </div>
-          <div id="feedback" class="hidden mt-5 p-4 rounded-2xl text-sm sm:text-base leading-relaxed"></div>
-          <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <button onclick="sfx.click(); showMap();" class="btn-glass px-4 py-2 text-sm">← Map</button>
-            <div class="flex gap-3">
-              <button id="checkOrderBtn" onclick="checkOrder()" class="btn-yellow px-7 py-2.5 text-base">Check Order</button>
-              <button id="nextBtn" onclick="finishCurrentRound()" class="hidden btn-yellow px-7 py-2.5 text-base">Complete Round ✓</button>
-            </div>
-          </div>
+        </div>
+        <div class="fact-bar" id="factBar"></div>
+        <div class="actions">
+          <button class="btn-3d btn-blue" onclick="showMap()">← Map</button>
+          <button class="btn-3d btn-green" id="nextBtn" style="display:none;" onclick="finishRound(100)">Complete Round ▶</button>
         </div>
       `;
+      document.getElementById('screen').innerHTML = mascotShell("Drag a word (or tap word → tap meaning)!", html);
+
+      document.querySelectorAll('.drag-word').forEach(el => {
+        el.addEventListener('dragstart', e => {
+          selectedWord = el.dataset.word;
+          e.dataTransfer.setData('text/plain', selectedWord);
+        });
+        el.addEventListener('click', () => {
+          document.querySelectorAll('.drag-word').forEach(w => w.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedWord = el.dataset.word;
+        });
+      });
+
+      document.querySelectorAll('.drop-zone').forEach(zone => {
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          zone.classList.remove('over');
+          const word = e.dataTransfer.getData('text/plain') || selectedWord;
+          tryPlace(word, zone);
+        });
+        zone.addEventListener('click', () => {
+          if (selectedWord) tryPlace(selectedWord, zone);
+        });
+      });
+    }
+
+    function tryPlace(word, zone) {
+      if (!word || zone.classList.contains('filled')) return;
+      const target = zone.dataset.defWord;
+      const bubble = document.getElementById('mascotBubble');
+      if (word === target) {
+        zone.classList.add('filled');
+        const tag = zone.querySelector('.drop-tag');
+        tag.textContent = word + " ✓";
+        tag.style.display = 'inline-block';
+        const wordEl = document.querySelector(`.drag-word[data-word="${word}"]`);
+        if (wordEl) wordEl.style.display = 'none';
+        placedPairs[word] = true;
+        selectedWord = null;
+        score += 50;
+        beep('ok');
+        bubble.textContent = randPraise();
+        updateHUD();
+        if (Object.keys(placedPairs).length === r2Pairs.length) {
+          fireConfetti(false);
+          document.getElementById('factBar').innerHTML = "✅ <strong>All 6 pairs matched!</strong>";
+          document.getElementById('factBar').classList.add('show');
+          document.getElementById('nextBtn').style.display = 'inline-flex';
+        }
+      } else {
+        bubble.textContent = "Not a match! -1 life 💔";
+        loseLife();
+      }
     }
 
     function checkOrder() {
-      const r = rounds[currentRoundIdx];
-      let correctCount = 0;
-      r.orderItems.forEach((it, idx) => {
-        const el = document.getElementById(`ord-${idx}`);
-        el.disabled = true;
-        if (Number(el.value) === it.correct) {
-          correctCount++;
-          el.classList.add('border-emerald-400', 'text-emerald-300');
-        } else {
-          el.classList.add('border-rose-400', 'text-rose-300');
-        }
-      });
-
-      const fb = document.getElementById('feedback');
-      fb.classList.remove('hidden');
-
-      if (correctCount === 5) {
-        sfx.correct();
-        score += 1;
-        fb.classList.add('bg-emerald-900/50', 'border', 'border-emerald-400/60', 'text-emerald-100');
-        fb.innerHTML = `✅ <strong>Perfect sequence!</strong> Coal is burned → sulfur oxides are released → change into sulfates → combine with water vapour → fine particles reduce visibility and harm lungs.`;
+      const correct = [2, 5, 1, 3, 4];
+      let ok = 0;
+      correct.forEach((c, i) => { if (Number(document.getElementById(`ord-${i}`).value) === c) ok++; });
+      const fb = document.getElementById('factBar');
+      const bubble = document.getElementById('mascotBubble');
+      if (ok === 5) {
+        score += 100;
+        beep('ok');
+        bubble.textContent = "Perfect order! 🎯";
+        fb.innerHTML = "✅ <strong>1.</strong> Coal is burned → <strong>2.</strong> Sulfur oxides released → <strong>3.</strong> Sulfates → <strong>4.</strong> Water vapour → <strong>5.</strong> Fine particles harm lungs.";
+        fb.classList.add('show');
+        document.getElementById('chkOrdBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'inline-flex';
       } else {
-        sfx.wrong();
-        loseLife(`Round ${r.num}: ${r.title}`);
-        fb.classList.add('bg-rose-900/50', 'border', 'border-rose-400/60', 'text-rose-100');
-        fb.innerHTML = `❌ <strong>You placed ${correctCount}/5 correctly (-1 ❤️).</strong><br>Correct order: <strong>1.</strong> Coal is burned → <strong>2.</strong> Sulfur oxides are released → <strong>3.</strong> Change into sulfates → <strong>4.</strong> Combine with water vapour → <strong>5.</strong> Fine particles harm lungs.`;
+        bubble.textContent = `Got ${ok}/5 right. Try again!`;
+        fb.innerHTML = `❌ You got <strong>${ok}/5</strong> in the right place. Check the sequence and try again (-1 life).`;
+        fb.classList.add('show');
+        loseLife();
       }
-      updateTopBar(true);
-      document.getElementById('checkOrderBtn').classList.add('hidden');
-      document.getElementById('nextBtn').classList.remove('hidden');
-    }
-
-    function renderSummary(r) {
-      const words = ["argon", "emissions", "fossil fuels", "nitrogen", "pollutants", "primary", "secondary", "water vapour"];
-      const opts = `<option value="">Choose...</option>` + words.map(w => `<option value="${w}">${w}</option>`).join('');
-
-      screen.innerHTML = `
-        <div class="glass-card p-6 sm:p-8 max-w-3xl mx-auto fade-in">
-          <span class="inline-block bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold px-3 py-1 rounded-full mb-3">
-            Round ${r.num}: ${r.title}
-          </span>
-          <h2 class="text-xl sm:text-2xl font-bold text-white mb-4">Use the words in the box. There are extra words.</h2>
-          <div class="flex flex-wrap gap-2 mb-5">
-            ${words.map(w => `<span class="bg-sky-400/20 border border-sky-300/40 text-sky-200 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold">${w}</span>`).join('')}
-          </div>
-          <div class="bg-slate-800/75 border border-white/15 rounded-2xl p-5 text-sm sm:text-base leading-10 text-slate-100">
-            1. Air is made up mostly of
-            <select id="sum-0" class="bg-slate-900 border-2 border-white/25 rounded-lg px-2 py-1 mx-1 text-yellow-300 font-semibold text-sm outline-none">${opts}</select>,
-            oxygen and 2.
-            <select id="sum-1" class="bg-slate-900 border-2 border-white/25 rounded-lg px-2 py-1 mx-1 text-yellow-300 font-semibold text-sm outline-none">${opts}</select>.
-            The amount of 3.
-            <select id="sum-2" class="bg-slate-900 border-2 border-white/25 rounded-lg px-2 py-1 mx-1 text-yellow-300 font-semibold text-sm outline-none">${opts}</select>
-            in the air can change depending on the place and the weather. 4.
-            <select id="sum-3" class="bg-slate-900 border-2 border-white/25 rounded-lg px-2 py-1 mx-1 text-yellow-300 font-semibold text-sm outline-none">${opts}</select>
-            pollutants are released directly from a source. Some pollutants change as they travel through the air and can form more harmful 5.
-            <select id="sum-4" class="bg-slate-900 border-2 border-white/25 rounded-lg px-2 py-1 mx-1 text-yellow-300 font-semibold text-sm outline-none">${opts}</select>
-            pollutants. Cars and factories can release 6.
-            <select id="sum-5" class="bg-slate-900 border-2 border-white/25 rounded-lg px-2 py-1 mx-1 text-yellow-300 font-semibold text-sm outline-none">${opts}</select>.
-            Reducing the use of 7.
-            <select id="sum-6" class="bg-slate-900 border-2 border-white/25 rounded-lg px-2 py-1 mx-1 text-yellow-300 font-semibold text-sm outline-none">${opts}</select>
-            can help improve air quality.
-          </div>
-          <div id="feedback" class="hidden mt-5 p-4 rounded-2xl text-sm sm:text-base leading-relaxed"></div>
-          <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <button onclick="sfx.click(); showMap();" class="btn-glass px-4 py-2 text-sm">← Map</button>
-            <div class="flex gap-3">
-              <button id="checkSumBtn" onclick="checkSummary()" class="btn-yellow px-7 py-2.5 text-base">Check Answers</button>
-              <button id="nextBtn" onclick="finishCurrentRound()" class="hidden btn-yellow px-7 py-2.5 text-base">Complete Round ✓</button>
-            </div>
-          </div>
-        </div>
-      `;
+      updateHUD();
     }
 
     function checkSummary() {
-      const answers = ["nitrogen", "argon", "water vapour", "primary", "secondary", "emissions", "fossil fuels"];
+      const ans = ["nitrogen","argon","water vapour","primary","secondary","emissions","fossil fuels"];
       let right = 0;
-      answers.forEach((ans, idx) => {
-        const el = document.getElementById(`sum-${idx}`);
-        el.disabled = true;
-        if (el.value === ans) {
-          right++;
-          el.classList.add('border-emerald-400', 'text-emerald-300');
-        } else {
-          el.classList.add('border-rose-400', 'text-rose-300');
-        }
+      ans.forEach((a, i) => {
+        const el = document.getElementById(`s${i}`);
+        if (el.value === a) { right++; el.style.borderColor = '#22c55e'; }
+        else el.style.borderColor = '#f43f5e';
       });
-
-      score += right;
-      const fb = document.getElementById('feedback');
-      fb.classList.remove('hidden');
-
+      const fb = document.getElementById('factBar');
+      const bubble = document.getElementById('mascotBubble');
       if (right === 7) {
-        sfx.correct();
-        fb.classList.add('bg-emerald-900/50', 'border', 'border-emerald-400/60', 'text-emerald-100');
-        fb.innerHTML = `✅ <strong>Flawless! 7/7 correct!</strong>`;
+        score += 100;
+        beep('ok');
+        bubble.textContent = "7 out of 7! Brilliant! 🌟";
+        fb.innerHTML = "✅ <strong>All blanks filled correctly!</strong>";
+        fb.classList.add('show');
+        document.getElementById('chkSumBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'inline-flex';
       } else {
-        sfx.wrong();
-        loseLife('Round 5: Complete the Summary');
-        fb.classList.add('bg-rose-900/50', 'border', 'border-rose-400/60', 'text-rose-100');
-        fb.innerHTML = `You got <strong>${right}/7</strong> correct (-1 ❤️).<br>Correct answers: <strong>1.</strong> nitrogen, <strong>2.</strong> argon, <strong>3.</strong> water vapour, <strong>4.</strong> primary, <strong>5.</strong> secondary, <strong>6.</strong> emissions, <strong>7.</strong> fossil fuels.`;
+        bubble.textContent = `${right}/7 correct. Fix the red ones!`;
+        fb.innerHTML = `You got <strong>${right}/7</strong>. Check the red boxes and try again (-1 life).`;
+        fb.classList.add('show');
+        loseLife();
       }
-      updateTopBar(true);
-      document.getElementById('checkSumBtn').classList.add('hidden');
-      document.getElementById('nextBtn').classList.remove('hidden');
+      updateHUD();
     }
 
-    function renderOpen(r) {
-      screen.innerHTML = `
-        <div class="glass-card p-6 sm:p-8 max-w-3xl mx-auto fade-in">
-          <span class="inline-block bg-purple-500/25 border border-purple-400/40 text-purple-200 text-xs font-bold px-3 py-1 rounded-full mb-3">
-            Round ${r.num}: ${r.title}
-          </span>
-          <h2 class="text-xl sm:text-2xl font-bold text-white mb-5">${r.shortDesc}</h2>
-          <div class="space-y-5">
-            ${r.prompts.map((p, idx) => `
-              <div>
-                <label class="block font-semibold text-cyan-100 text-sm sm:text-base mb-2">${p.label}</label>
-                <textarea rows="3" placeholder="Write your answer here..." class="w-full bg-slate-900/80 border-2 border-white/20 focus:border-yellow-300 rounded-xl p-3 text-sm sm:text-base text-white outline-none transition resize-y"></textarea>
-                <div id="sample-${idx}" class="hidden mt-2 bg-sky-950/80 border-l-4 border-yellow-300 text-sky-100 p-3 rounded-r-xl text-sm">
-                  <strong class="text-yellow-300">Sample answer:</strong> ${p.sample}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-          <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <button onclick="sfx.click(); document.querySelectorAll('[id^=sample-]').forEach(el => el.classList.remove('hidden'));" class="btn-glass px-5 py-2.5 text-sm">
-              Show Sample Answers
-            </button>
-            <button onclick="sfx.click(); finishCurrentRound();" class="btn-yellow px-7 py-2.5 text-base">
-              ${currentRoundIdx === rounds.length - 1 ? 'Claim Certificate 🏆' : 'Complete Round ✓'}
-            </button>
-          </div>
-        </div>
-      `;
-    }
+    // Завершение раунда + салют конфетти
+    function finishRound(bonus) {
+      const r = rounds[currentRoundIdx];
+      completedRounds.add(r.id);
+      if (r.id >= unlockedRounds && r.id < rounds.length) unlockedRounds = r.id + 1;
+      score += bonus;
+      beep('win');
+      updateHUD();
 
-    function finishCurrentRound() {
-      if (lives <= 0) {
-        showGameOver();
-        return;
-      }
-      completedRounds.add(currentRoundIdx);
-      if (currentRoundIdx + 1 >= unlockedCount && unlockedCount < rounds.length) {
-        unlockedCount = currentRoundIdx + 2;
-        sfx.unlock();
-      }
-      if (currentRoundIdx === rounds.length - 1) {
-        sfx.win();
-        showVictory();
+      if (r.id === rounds.length) {
+        fireConfetti(true);
+        document.getElementById('screen').innerHTML = `
+          <div class="win-card">
+            <div style="font-weight:800; color:#b45309; letter-spacing:1px;">🏆 CERTIFICATE OF COMPLETION 🏆</div>
+            <h1 style="margin:10px 0 4px 0; font-size:32px;">Air Quality Expert</h1>
+            <div class="stars">⭐⭐⭐</div>
+            <p>Congratulations! You completed all <strong>7 rounds</strong> of <em>“What’s in the air you breathe?”</em></p>
+            <p><strong>Score:</strong> ${score} ⭐ &nbsp;|&nbsp; <strong>Lives left:</strong> ${"❤️".repeat(lives)}</p>
+            <div style="margin:16px 0;">
+              <input type="text" id="studentName" placeholder="Enter your name..." style="text-align:center; font-weight:700; width:260px;" oninput="document.getElementById('certName').textContent = this.value || 'Young Scientist'" />
+              <div id="certName" style="font-size:26px; font-weight:900; margin-top:10px; color:#0f766e;">Young Scientist</div>
+            </div>
+            <div class="actions" style="justify-content:center;">
+              <button class="btn-3d btn-green" onclick="fireConfetti(true)">🎉 Firework!</button>
+              <button class="btn-3d" onclick="showStart()">🔄 Play Again</button>
+            </div>
+          </div>
+        `;
       } else {
-        showMap();
+        fireConfetti(false);
+        document.getElementById('screen').innerHTML = `
+          <div class="win-card">
+            <div style="font-weight:800; color:#b45309; letter-spacing:1px;">ROUND ${r.id} COMPLETE!</div>
+            <h1 style="margin:10px 0 4px 0;">${r.title}</h1>
+            <div class="stars">⭐⭐⭐</div>
+            <p>Total score: <strong>${score}</strong> ⭐ &nbsp;|&nbsp; Lives: <strong>${"❤️".repeat(lives)}</strong></p>
+            <div class="actions" style="justify-content:center;">
+              <button class="btn-3d btn-green" onclick="enterRound(${currentRoundIdx + 1})">Next Round ▶</button>
+              <button class="btn-3d btn-blue" onclick="showMap()">🗺️ Expedition Map</button>
+            </div>
+          </div>
+        `;
       }
     }
 
-    // ===========================
-    // SCREEN 5: GAME OVER
-    // ===========================
     function showGameOver() {
-      updateTopBar(true);
-      const uniqueMistakes = [...new Set(mistakes)].join(', ') || 'Air composition and pollutants';
-      screen.innerHTML = `
-        <div class="glass-card p-8 sm:p-12 max-w-xl mx-auto text-center fade-in space-y-5">
-          <div class="text-7xl">💔</div>
-          <h1 class="text-4xl font-bold text-rose-400">Game Over</h1>
-          <p class="text-slate-200 text-lg">Final Score: <strong class="text-yellow-300">★ ${score}/26</strong></p>
-          <div class="bg-slate-900/70 border border-white/15 rounded-2xl p-4 text-sm text-slate-300">
-            <strong class="text-white">Topics to review:</strong><br>
-            ${uniqueMistakes}
-          </div>
-          <div class="pt-2">
-            <button onclick="sfx.click(); resetGame(); showMap();" class="btn-yellow text-lg px-8 py-3.5">
-              Try Again 🔄
-            </button>
+      document.getElementById('screen').innerHTML = `
+        <div class="win-card" style="background:#ffe4e6; border-color:#f43f5e; color:#881337;">
+          <div style="font-size:52px;">💔</div>
+          <h1>Game Over</h1>
+          <p>You ran out of lives! Your score: <strong>${score} ⭐</strong></p>
+          <div class="actions" style="justify-content:center;">
+            <button class="btn-3d" onclick="showStart()">🔄 Try Again</button>
           </div>
         </div>
       `;
     }
 
-    // ===========================
-    // SCREEN 6: VICTORY & CERTIFICATE
-    // ===========================
-    function showVictory() {
-      updateTopBar(true);
-      let rank = 'Air Explorer 🌿';
-      if (score >= 22) rank = 'Atmosphere Master 🏆';
-      else if (score >= 16) rank = 'Clean Air Specialist 🌤️';
-
-      const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-
-      screen.innerHTML = `
-        <div class="space-y-6 max-w-3xl mx-auto fade-in">
-          <div class="glass-card p-6 sm:p-8 text-center no-print space-y-4">
-            <div class="text-6xl">🎉🏆</div>
-            <h1 class="text-3xl sm:text-4xl font-bold text-yellow-300">Expedition Complete!</h1>
-            <div class="flex flex-wrap justify-center gap-4 text-sm sm:text-base font-bold">
-              <span class="bg-slate-900/70 border border-white/15 px-4 py-2 rounded-full">Score: <span class="text-yellow-300">★ ${score}/26</span></span>
-              <span class="bg-slate-900/70 border border-white/15 px-4 py-2 rounded-full">Lives: ${'❤️'.repeat(lives)}</span>
-              <span class="bg-emerald-900/60 border border-emerald-400/50 text-emerald-200 px-4 py-2 rounded-full">${rank}</span>
-            </div>
-            <div class="pt-2 max-w-md mx-auto">
-              <label for="studentNameInput" class="block text-sm text-cyan-200 font-semibold mb-1.5">Enter your name for the certificate:</label>
-              <input id="studentNameInput" type="text" placeholder="Type your full name..."
-                     oninput="document.getElementById('certName').textContent = this.value.trim() || 'Young Explorer';"
-                     class="w-full text-center bg-slate-900/80 border-2 border-yellow-300/60 focus:border-yellow-300 rounded-xl px-4 py-2.5 text-white font-bold text-lg outline-none" />
-            </div>
-          </div>
-
-          <!-- Printable Personalized Certificate -->
-          <div class="print-cert bg-white text-slate-900 rounded-3xl p-8 sm:p-10 border-8 border-teal-600 shadow-2xl text-center relative overflow-hidden">
-            <div class="text-xs font-bold uppercase tracking-widest text-teal-700 mb-2">English • Atmosphere &amp; Air Quality</div>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-1">Certificate of Achievement</h2>
-            <div class="w-24 h-1 bg-amber-400 mx-auto my-3 rounded-full"></div>
-            <p class="text-slate-600 text-sm sm:text-base mb-2">This certifies that</p>
-            <div id="certName" class="title-font text-3xl sm:text-4xl font-bold text-teal-700 my-3">Young Explorer</div>
-            <p class="text-slate-700 text-sm sm:text-base max-w-lg mx-auto leading-relaxed mb-5">
-              has successfully completed all 7 rounds of the <strong>“What’s in the air you breathe?”</strong> expedition and earned the title of:
-            </p>
-            <div class="inline-block bg-amber-100 border-2 border-amber-400 text-amber-900 font-bold text-lg px-6 py-2 rounded-full mb-6">
-              Air Quality Expert • ${rank}
-            </div>
-            <div class="flex flex-wrap justify-between items-center text-xs sm:text-sm text-slate-500 border-t border-slate-200 pt-4 max-w-md mx-auto">
-              <span>Score: <strong class="text-slate-800">${score}/26 ★</strong></span>
-              <span>Date: <strong class="text-slate-800">${today}</strong></span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap justify-center gap-3 no-print pb-4">
-            <button onclick="sfx.click(); window.print();" class="btn-yellow px-7 py-3 text-base">
-              Print / Save Certificate 🖨️
-            </button>
-            <button onclick="sfx.click(); resetGame(); showMap();" class="btn-glass px-6 py-3 text-base">
-              Play Again 🔄
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // Initialize on load
-    window.onload = () => {
-      createBubbles();
-      showStart();
-    };
+    showStart();
   </script>
 </body>
 </html>
